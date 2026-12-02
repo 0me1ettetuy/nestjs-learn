@@ -8,11 +8,13 @@ export class TaskService {
     {
       id: 1,
       title: 'Learn Nestjs',
+      description: '',
       isCompleted: false,
     },
     {
       id: 2,
       title: 'Learn Nestjs',
+      description: '',
       isCompleted: true,
     },
   ];
@@ -30,11 +32,12 @@ export class TaskService {
   }
 
   create(dto: CreateTaskDto) {
-    const { title } = dto;
+    const { title, description } = dto;
 
     const newTask = {
       id: this.tasks.length + 1,
       title,
+      description,
       isCompleted: false,
     };
 
@@ -43,12 +46,13 @@ export class TaskService {
   }
 
   update(id: number, dto: UpdateTaskDto) {
-    const { title, isCompleted } = dto;
+    const { title, isCompleted, description } = dto;
 
     const task = this.findById(id);
 
     task.title = title;
     task.isCompleted = isCompleted;
+    task.description = description;
 
     return task;
   }
