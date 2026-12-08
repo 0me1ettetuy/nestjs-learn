@@ -6,12 +6,9 @@ import {
   IsOptional,
   IsPositive,
   IsString,
-  IsUrl,
-  IsUUID,
   Length,
-  Matches,
-  MinLength,
 } from 'class-validator';
+import { StartsWith } from '../decorators/starts-with.decorator';
 
 export enum TaskTags {
   WORK = 'work',
@@ -22,6 +19,7 @@ export enum TaskTags {
 export class CreateTaskDto {
   @IsString({ message: 'field must be a string' })
   @IsNotEmpty({ message: 'field should not be empty' })
+  @StartsWith('Task:')
   @Length(2, 40, { message: 'length must be between 2 and 40' })
   title: string;
 
@@ -38,23 +36,4 @@ export class CreateTaskDto {
   @IsEnum(TaskTags, { each: true, message: 'invalid tag value' })
   @IsOptional()
   tags: TaskTags[];
-
-  @IsString({ message: 'password must be string format' })
-  @MinLength(6, { message: 'must be longer than 6' })
-  @Matches(/^(?=.*[A-Z])(?=.*[0-9]).+$/, {
-    message: 'must include one uppercase, one number',
-  })
-  password: string;
-
-  @IsUrl(
-    {
-      require_protocol: true, // checks if its valid
-      host_whitelist: ['youtube.com'], // accepts only this val
-    },
-    { message: 'invalid url' },
-  )
-  url: string;
-
-  @IsUUID('4', { message: 'invalid uuid format' })
-  uuid: string;
 }
