@@ -1,66 +1,28 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  Query,
-  Headers,
-  Req,
-  Res,
-  Param,
-  Session,
-} from '@nestjs/common';
-import type { Response, Request } from 'express';
+import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import { MovieService } from './movie.service';
+import { MovieDto } from './dto/movie.dto';
 
 @Controller('movies')
 export class MovieController {
+  constructor(private readonly movieService: MovieService) {}
+
   @Get()
-  findAll(@Query() query: any) {
-    return JSON.stringify(query);
+  findAll() {
+    return this.movieService.findAll();
+  }
+
+  @Get(':id')
+  findById(@Param('id') id: number) {
+    return this.movieService.findById(+id);
   }
 
   @Post()
-  create(@Body() body: { title: string; genre: string }) {
-    return body;
+  create(@Body() dto: MovieDto) {
+    return this.movieService.create(dto);
   }
 
-  @Get('request')
-  getRequestDetails(@Req() req: Request) {
-    return req;
-  }
-
-  @Get('response')
-  getResponseDetails(@Res() res: Response) {
-    return res.status(201).json({ message: 'hello from response!' });
-  }
-
-  @Get('headers')
-  getHeaders(@Headers() headers: any) {
-    return JSON.stringify(headers);
-  }
-
-  @Get('user-agent')
-  getHeadersAgent(@Headers('user-agent') userAgent: string) {
-    return userAgent;
-  }
-
-  @Get('query')
-  getQuery(@Query() query: Record<string, string | string[]>) {
-    return query;
-  }
-
-  @Get('body')
-  getBody(@Body() body: any) {
-    return JSON.stringify(body);
-  }
-
-  @Get('session')
-  getSession(@Session() session: any) {
-    return JSON.stringify(session);
-  }
-
-  @Get(':param')
-  getParam(@Param('param') param: string) {
-    return param;
+  @Put(':id')
+  update(@Param('id') id: number, @Body() dto: MovieDto) {
+    return this.movieService.update(+id, dto);
   }
 }
