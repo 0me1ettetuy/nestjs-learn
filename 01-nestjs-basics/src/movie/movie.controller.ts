@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { MovieService } from './movie.service';
 import { MovieDto } from './dto/movie.dto';
 
@@ -12,8 +22,8 @@ export class MovieController {
   }
 
   @Get(':id')
-  findById(@Param('id') id: number) {
-    return this.movieService.findById(+id);
+  findById(@Param('id', ParseUUIDPipe) id: string) {
+    return this.movieService.findById(id);
   }
 
   @Post()
@@ -22,7 +32,17 @@ export class MovieController {
   }
 
   @Put(':id')
-  update(@Param('id') id: number, @Body() dto: MovieDto) {
-    return this.movieService.update(+id, dto);
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: MovieDto) {
+    return this.movieService.update(id, dto);
+  }
+
+  @Patch(':id')
+  patch(@Param('id', ParseUUIDPipe) id: string) {
+    return this.movieService.patch(id);
+  }
+
+  @Delete(':id')
+  delete(@Param('id', ParseUUIDPipe) id: string) {
+    return this.movieService.delete(id);
   }
 }
