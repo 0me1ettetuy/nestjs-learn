@@ -1,8 +1,12 @@
+import { ActorEntity } from 'src/actor/entities/actor.entity';
 import { ReviewEntity } from 'src/review/entites/review.entity';
 import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinTable,
+  ManyToMany,
+  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -44,6 +48,14 @@ export class MovieEntity {
 
   @OneToMany(() => ReviewEntity, (review) => review.movie)
   reviews: ReviewEntity[];
+
+  @ManyToOne(() => ActorEntity, (actor) => actor.movies)
+  @JoinTable({
+    name: 'movies_actors',
+    joinColumn: { name: 'movie_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'actor_id', referencedColumnName: 'id' },
+  })
+  actors: ActorEntity[];
 
   @Column({
     name: 'release_year',
