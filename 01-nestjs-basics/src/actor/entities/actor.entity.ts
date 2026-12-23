@@ -1,9 +1,9 @@
 import { MovieEntity } from 'src/movie/entities/movie.entity';
+import type { Relation } from 'typeorm';
 import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
   ManyToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -11,9 +11,17 @@ import {
 
 @Entity({ name: 'actors' })
 export class ActorEntity {
-  @PrimaryGeneratedColumn()
+  // Auto
+  @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
+
+  // Required
   @Column({
     name: 'actor',
     type: 'varchar',
@@ -21,12 +29,7 @@ export class ActorEntity {
   })
   name: string;
 
+  // Relations
   @ManyToMany(() => MovieEntity, (movie) => movie.actors)
-  movies: MovieEntity[];
-
-  @CreateDateColumn({ name: 'creted_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
+  movies: Relation<MovieEntity[]>;
 }

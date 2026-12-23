@@ -1,4 +1,6 @@
 import { MovieEntity } from 'src/movie/entities/movie.entity';
+import { decimalToNumber } from 'src/config/decimal.transformer';
+import type { Relation } from 'typeorm';
 import {
   Column,
   CreateDateColumn,
@@ -11,45 +13,38 @@ import {
 
 @Entity({ name: 'reviews' })
 export class ReviewEntity {
+  // Auto
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
+
+  // Required
   @Column({
     name: 'text',
     type: 'text',
   })
   text: string;
 
+  // Optional
   @Column({
     name: 'rating',
     type: 'decimal',
     precision: 3,
     scale: 1,
     default: 0.0,
+    transformer: decimalToNumber,
   })
   rating: number;
 
-  @Column({
-    name: 'movie_id',
-    type: 'uuid',
-  })
-  movieId: string;
-
+  // Relations
   @ManyToOne(() => MovieEntity, (movie) => movie.reviews, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({
-    name: 'movie_id',
-  })
-  movie: MovieEntity;
-
-  @CreateDateColumn({
-    name: 'created_at',
-  })
-  createdAt: Date;
-
-  @UpdateDateColumn({
-    name: 'updated_at',
-  })
-  updatedAt: Date;
+  @JoinColumn({ name: 'movie_id' })
+  movie: Relation<MovieEntity>;
 }

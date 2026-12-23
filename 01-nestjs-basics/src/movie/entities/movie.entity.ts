@@ -1,12 +1,13 @@
 import { ActorEntity } from 'src/actor/entities/actor.entity';
+import { decimalToNumber } from 'src/config/decimal.transformer';
 import { ReviewEntity } from 'src/review/entites/review.entity';
+import type { Relation } from 'typeorm';
 import {
   Column,
   CreateDateColumn,
   Entity,
   JoinTable,
   ManyToMany,
-  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -21,9 +22,17 @@ export enum Genre {
 
 @Entity({ name: 'movies' })
 export class MovieEntity {
+  // Auto
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
+
+  // Required
   @Column({
     name: 'title',
     type: 'varchar',
@@ -31,6 +40,14 @@ export class MovieEntity {
   })
   title: string;
 
+  @Column({
+    name: 'release_year',
+    type: 'int',
+    unsigned: true,
+  })
+  releaseYear: number;
+
+  // Optional
   @Column({
     name: 'description',
     type: 'text',
@@ -46,47 +63,32 @@ export class MovieEntity {
   })
   genre: Genre;
 
-  @OneToMany(() => ReviewEntity, (review) => review.movie)
-  reviews: ReviewEntity[];
-
-  @ManyToOne(() => ActorEntity, (actor) => actor.movies)
-  @JoinTable({
-    name: 'movies_actors',
-    joinColumn: { name: 'movie_id', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'actor_id', referencedColumnName: 'id' },
-  })
-  actors: ActorEntity[];
-
-  @Column({
-    name: 'release_year',
-    type: 'int',
-    unsigned: true,
-  })
-  releaseYear: number;
-
   @Column({
     name: 'rating',
     type: 'decimal',
     precision: 3,
     scale: 1,
     default: 0.0,
+    transformer: decimalToNumber,
   })
   rating: number;
 
   @Column({
-    name: 'is_abailable',
+    name: 'is_available',
     type: 'boolean',
     default: false,
   })
   isAvailable: boolean;
 
-  @CreateDateColumn({
-    name: 'created_at',
-  })
-  createdAt: Date;
+  // Relations
+  @OneToMany(() => ReviewEntity, (review) => review.movie)
+  reviews: Relation<ReviewEntity[]>;
 
-  @UpdateDateColumn({
-    name: 'updated_at',
+  @ManyToMany(() => ActorEntity, (actor) => actor.movies)
+  @JoinTable({
+    name: 'movies_actors',
+    joinColumn: { name: 'movie_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'actor_id', referencedColumnName: 'id' },
   })
-  updatedAt: Date;
+  actors: Relation<ActorEntity[]>;
 }
